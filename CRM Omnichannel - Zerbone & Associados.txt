@@ -1,0 +1,2928 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  Shield,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
+  Clock,
+  MessageSquare,
+  Calendar,
+  Settings,
+  LogOut,
+  Users,
+  Sparkles,
+  Send,
+  RefreshCw,
+  Filter,
+  Search,
+  Phone,
+  Instagram,
+  Globe,
+  Star,
+  AlertCircle,
+  Check,
+  ChevronRight,
+  Plus,
+  Trash2,
+  Play,
+  Sliders,
+  Building2,
+  UserCheck,
+  ArrowLeftRight,
+  Zap,
+  FileText,
+  X,
+  Briefcase,
+  Award,
+  TrendingUp,
+  Layers,
+  MapPin,
+  Menu,
+  Bell
+} from 'lucide-react';
+
+// ============================================================================
+// CONFIGURAÇÕES INICIAIS E DADOS CORPORATIVOS (ZERBONE & ASSOCIADOS - VR/RJ)
+// ============================================================================
+
+const SECTORS = [
+  {
+    id: 'diretoria',
+    name: 'Diretoria & Estratégia',
+    shortName: 'Diretoria',
+    slaMinutes: 15,
+    color: 'bg-slate-800 text-amber-300 border-amber-500/30',
+    badgeBg: 'bg-slate-900 text-amber-400',
+    leadId: 'ricardo'
+  },
+  {
+    id: 'sgq',
+    name: 'SGQ & ISO 9001',
+    shortName: 'SGQ & ISO 9001',
+    slaMinutes: 10,
+    color: 'bg-blue-50 text-blue-900 border-blue-200',
+    badgeBg: 'bg-blue-900 text-white',
+    leadId: 'camila'
+  },
+  {
+    id: 'processos',
+    name: 'Mapeamento & Lean',
+    shortName: 'Mapeamento & Lean',
+    slaMinutes: 12,
+    color: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+    badgeBg: 'bg-indigo-900 text-white',
+    leadId: 'lucas'
+  },
+  {
+    id: 'dho',
+    name: 'DHO & Treinamentos',
+    shortName: 'DHO & Treinamentos',
+    slaMinutes: 15,
+    color: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+    badgeBg: 'bg-emerald-800 text-white',
+    leadId: 'fernanda'
+  },
+  {
+    id: 'triagem',
+    name: 'Triagem & Comercial',
+    shortName: 'Triagem & Comercial',
+    slaMinutes: 5,
+    color: 'bg-amber-50 text-amber-950 border-amber-300',
+    badgeBg: 'bg-amber-600 text-white',
+    leadId: 'mariana'
+  }
+];
+
+const TEAM_MEMBERS = [
+  {
+    id: 'ricardo',
+    name: 'Dr. Ricardo Zerbone',
+    role: 'Sócio-Diretor',
+    sectorId: 'diretoria',
+    sectorLabel: 'Diretoria & Estratégia',
+    globalAccess: true,
+    email: 'ricardo.zerbone@zerboneassociados.com.br',
+    initials: 'RZ',
+    avatarBg: 'bg-[#0A192F] text-[#D4AF37] border-[#D4AF37]'
+  },
+  {
+    id: 'camila',
+    name: 'Camila Nogueira',
+    role: 'Consultora Sênior',
+    sectorId: 'sgq',
+    sectorLabel: 'SGQ & ISO 9001',
+    globalAccess: false,
+    email: 'camila.nogueira@zerboneassociados.com.br',
+    initials: 'CN',
+    avatarBg: 'bg-blue-900 text-amber-300 border-blue-700'
+  },
+  {
+    id: 'lucas',
+    name: 'Eng. Lucas Mendes',
+    role: 'Especialista de Processos',
+    sectorId: 'processos',
+    sectorLabel: 'Mapeamento & Lean',
+    globalAccess: false,
+    email: 'lucas.mendes@zerboneassociados.com.br',
+    initials: 'LM',
+    avatarBg: 'bg-indigo-900 text-amber-300 border-indigo-700'
+  },
+  {
+    id: 'fernanda',
+    name: 'Fernanda Costa',
+    role: 'Analista de DHO',
+    sectorId: 'dho',
+    sectorLabel: 'Desenvolvimento Humano & Treinamentos',
+    globalAccess: false,
+    email: 'fernanda.costa@zerboneassociados.com.br',
+    initials: 'FC',
+    avatarBg: 'bg-emerald-900 text-amber-300 border-emerald-700'
+  },
+  {
+    id: 'mariana',
+    name: 'Mariana Oliveira',
+    role: 'Coordenadora de Atendimento',
+    sectorId: 'triagem',
+    sectorLabel: 'Triagem & Comercial',
+    globalAccess: false,
+    email: 'mariana.oliveira@zerboneassociados.com.br',
+    initials: 'MO',
+    avatarBg: 'bg-amber-700 text-white border-amber-400'
+  }
+];
+
+const QUICK_REPLIES_BY_SECTOR = {
+  triagem: [
+    'Olá! Bem-vindo(a) à Zerbone & Associados. Como podemos apoiar a gestão da sua empresa hoje?',
+    'Perfeito! Vou encaminhar sua solicitação agora mesmo para nosso especialista técnico da área.',
+    'Podemos agendar uma reunião diagnóstica de 30 minutos com nossos sócios e consultores. Qual o melhor horário?'
+  ],
+  sgq: [
+    'Olá! Para a implementação ou recertificação ISO 9001:2015, iniciamos com um Diagnóstico de Aderência.',
+    'Já analisamos o escopo da sua planta industrial. Podemos preparar uma proposta técnica personalizada.',
+    'Nossa equipe realiza auditoria interna completa e acompanhamento durante a auditoria de certificação.'
+  ],
+  processos: [
+    'Olá! No Mapeamento de Processos e Lean, identificamos gargalos operacionais e reduzimos retrabalho.',
+    'Podemos agendar uma visita técnica na unidade para levantar o fluxo de valor (VSM) com sua equipe.',
+    'Enviaremos um modelo de escopo de padronização de POPs e indicadores de desempenho (KPIs).'
+  ],
+  dho: [
+    'Olá! Nossos programas de DHO incluem Liderança Industrial, Matriz de Competências e Clima Organizacional.',
+    'Podemos estruturar uma trilha de capacitação in-company sob medida para seus supervisores e gestores.',
+    'Vou compartilhar a ementa completa do nosso workshop de Desenvolvimento de Líderes.'
+  ],
+  diretoria: [
+    'Prezado(a), agradeço o contato direto com a Diretoria da Zerbone & Associados. Vamos tratar com prioridade.',
+    'Estou alinhando com nossa coordenação técnica para apresentarmos um plano estratégico ainda hoje.',
+    'Será uma honra receber sua diretoria em nosso escritório em Volta Redonda ou realizar uma visita executiva.'
+  ]
+};
+
+const INITIAL_ROUTING_RULES = [
+  { id: 'r1', keyword: 'iso 9001', sectorId: 'sgq', active: true },
+  { id: 'r2', keyword: 'auditoria', sectorId: 'sgq', active: true },
+  { id: 'r3', keyword: 'certificação', sectorId: 'sgq', active: true },
+  { id: 'r4', keyword: 'processo', sectorId: 'processos', active: true },
+  { id: 'r5', keyword: 'fluxograma', sectorId: 'processos', active: true },
+  { id: 'r6', keyword: 'lean', sectorId: 'processos', active: true },
+  { id: 'r7', keyword: 'treinamento', sectorId: 'dho', active: true },
+  { id: 'r8', keyword: 'liderança', sectorId: 'dho', active: true },
+  { id: 'r9', keyword: 'equipe', sectorId: 'dho', active: true },
+  { id: 'r10', keyword: 'orçamento', sectorId: 'triagem', active: true },
+  { id: 'r11', keyword: 'proposta', sectorId: 'triagem', active: true },
+  { id: 'r12', keyword: 'governança', sectorId: 'diretoria', active: true }
+];
+
+const INITIAL_CHANNEL_DEFAULTS = {
+  whatsapp: 'triagem',
+  instagram: 'triagem',
+  website: 'sgq'
+};
+
+// Gera timestamps relativos ao carregamento para cronômetros ao vivo realistas
+const createInitialConversations = () => {
+  const now = Date.now();
+  return [
+    {
+      id: 'conv-101',
+      clientName: 'Roberto Silveira',
+      company: 'Metalúrgica Vale do Paraíba Ltda',
+      city: 'Volta Redonda - RJ',
+      phone: '(24) 99812-4410',
+      channel: 'whatsapp',
+      sectorId: 'sgq',
+      assigneeId: 'camila',
+      unread: true,
+      priority: true,
+      firstResponseDone: false,
+      waitingSince: now - (11 * 60 + 42) * 1000, // 11m42s -> Acima de 10m (Em Atraso SLA!)
+      lastUpdated: now - 120000,
+      messages: [
+        {
+          id: 'm1',
+          sender: 'client',
+          text: 'Bom dia! Somos fornecedores siderúrgicos aqui em Volta Redonda e precisamos adequar nosso SGQ para recertificação ISO 9001:2015 até o próximo trimestre.',
+          time: '19:33'
+        },
+        {
+          id: 'm2',
+          sender: 'client',
+          text: 'Vocês têm disponibilidade para uma auditoria diagnóstica ainda nesta semana?',
+          time: '19:34'
+        }
+      ]
+    },
+    {
+      id: 'conv-102',
+      clientName: 'Eng. Patrícia Albuquerque',
+      company: 'Construtora Aço Forte S.A.',
+      city: 'Barra Mansa - RJ',
+      phone: '(24) 99245-8801',
+      channel: 'website',
+      sectorId: 'triagem',
+      assigneeId: 'mariana',
+      unread: true,
+      priority: false,
+      firstResponseDone: false,
+      waitingSince: now - (6 * 60 + 15) * 1000, // 6m15s -> Acima de 5m (Em Atraso SLA!)
+      lastUpdated: now - 375000,
+      messages: [
+        {
+          id: 'm201',
+          sender: 'client',
+          text: 'Olá, preenchi o formulário no site. Gostaríamos de solicitar um orçamento para consultoria integrada de gestão de obras e padronização de suprimentos.',
+          time: '19:39'
+        }
+      ]
+    },
+    {
+      id: 'conv-103',
+      clientName: 'Dra. Helena Vasconcelos',
+      company: 'Clínica Médica Serra Azul',
+      city: 'Volta Redonda - RJ',
+      phone: '@clinicaserrazul_vr',
+      channel: 'instagram',
+      sectorId: 'dho',
+      assigneeId: 'fernanda',
+      unread: true,
+      priority: true,
+      firstResponseDone: false,
+      waitingSince: now - (4 * 60 + 20) * 1000, // 4m20s -> Sem 1ª resposta, dentro de 15m
+      lastUpdated: now - 260000,
+      messages: [
+        {
+          id: 'm301',
+          sender: 'client',
+          text: 'Oi equipe Zerbone! Vimos o post sobre liderança humanizada e gestão de equipes. Queremos contratar um treinamento para nossas 18 coordenadoras de enfermagem e recepção.',
+          time: '19:41'
+        }
+      ]
+    },
+    {
+      id: 'conv-104',
+      clientName: 'Carlos Eduardo Moura',
+      company: 'Transportadora Sul Fluminense',
+      city: 'Resende - RJ',
+      phone: '(24) 98114-9032',
+      channel: 'whatsapp',
+      sectorId: 'processos',
+      assigneeId: 'lucas',
+      unread: false,
+      priority: false,
+      firstResponseDone: false,
+      waitingSince: now - (8 * 60 + 50) * 1000, // 8m50s -> Sem 1ª resposta, perto do limite de 12m
+      lastUpdated: now - 530000,
+      messages: [
+        {
+          id: 'm401',
+          sender: 'client',
+          text: 'Boa tarde! Precisamos mapear os fluxogramas de expedição e manutenção de frota usando metodologia Lean para reduzir o tempo de pátio.',
+          time: '19:36'
+        }
+      ]
+    },
+    {
+      id: 'conv-105',
+      clientName: 'Diretor Marcos Tavares',
+      company: 'Indústria Química Barra Mansa',
+      city: 'Barra Mansa - RJ',
+      phone: '(24) 3322-7700',
+      channel: 'whatsapp',
+      sectorId: 'diretoria',
+      assigneeId: 'ricardo',
+      unread: false,
+      priority: true,
+      firstResponseDone: true,
+      waitingSince: null,
+      lastUpdated: now - 900000,
+      messages: [
+        {
+          id: 'm501',
+          sender: 'client',
+          text: 'Dr. Ricardo, boa tarde. Gostaria de alinhar o cronograma do comitê executivo de planejamento estratégico 2027.',
+          time: '19:15'
+        },
+        {
+          id: 'm502',
+          sender: 'system',
+          text: 'Atendimento transferido de Triagem & Comercial para Diretoria & Estratégia por Mariana Oliveira às 19:18',
+          time: '19:18'
+        },
+        {
+          id: 'm503',
+          sender: 'agent',
+          senderName: 'Dr. Ricardo Zerbone',
+          text: 'Prezado Marcos, excelente falar com você! Já reservei nossa agenda para quinta-feira às 14h na sua planta para revisarmos os indicadores.',
+          time: '19:21'
+        }
+      ]
+    },
+    {
+      id: 'conv-106',
+      clientName: 'Juliana Freitas',
+      company: 'Grupo Logístico Mantiqueira',
+      city: 'Porto Real - RJ',
+      phone: '@julianafreitas.log',
+      channel: 'instagram',
+      sectorId: 'sgq',
+      assigneeId: 'camila',
+      unread: false,
+      priority: false,
+      firstResponseDone: true,
+      waitingSince: null,
+      lastUpdated: now - 1800000,
+      messages: [
+        {
+          id: 'm601',
+          sender: 'client',
+          text: 'Vocês atendem empresas em Porto Real para implantação de ISO 9001?',
+          time: '18:55'
+        },
+        {
+          id: 'm602',
+          sender: 'agent',
+          senderName: 'Camila Nogueira',
+          text: 'Olá Juliana! Sim, atendemos todo o Sul Fluminense, incluindo Porto Real e Resende. Posso te enviar nossa apresentação institucional?',
+          time: '18:58'
+        }
+      ]
+    }
+  ];
+};
+
+const INITIAL_APPOINTMENTS = [
+  {
+    id: 'apt-1',
+    title: 'Diagnóstico Presencial ISO 9001:2015',
+    type: 'Auditoria / Diagnóstico',
+    date: '2026-12-02',
+    time: '09:30',
+    shift: 'Manhã',
+    clientName: 'Roberto Silveira',
+    company: 'Metalúrgica Vale do Paraíba Ltda',
+    conversationId: 'conv-101',
+    sectorId: 'sgq',
+    assigneeId: 'camila',
+    status: 'Confirmada',
+    location: 'Planta Industrial - Distrito Industrial, Volta Redonda'
+  },
+  {
+    id: 'apt-2',
+    title: 'Apresentação de Proposta Comercial & Escopo',
+    type: 'Retorno Comercial',
+    date: '2026-12-02',
+    time: '14:00',
+    shift: 'Tarde',
+    clientName: 'Eng. Patrícia Albuquerque',
+    company: 'Construtora Aço Forte S.A.',
+    conversationId: 'conv-102',
+    sectorId: 'triagem',
+    assigneeId: 'mariana',
+    status: 'Pendente',
+    location: 'Videoconferência (Google Meet)'
+  },
+  {
+    id: 'apt-3',
+    title: 'Alinhamento Trilha de Liderança In-Company',
+    type: 'Reunião de Alinhamento',
+    date: '2026-12-03',
+    time: '10:00',
+    shift: 'Manhã',
+    clientName: 'Dra. Helena Vasconcelos',
+    company: 'Clínica Médica Serra Azul',
+    conversationId: 'conv-103',
+    sectorId: 'dho',
+    assigneeId: 'fernanda',
+    status: 'Confirmada',
+    location: 'Escritório Zerbone & Associados - Vila Santa Cecília, VR'
+  },
+  {
+    id: 'apt-4',
+    title: 'Comitê Executivo Planejamento 2027',
+    type: 'Consultoria Estratégica',
+    date: '2026-12-03',
+    time: '15:30',
+    shift: 'Tarde',
+    clientName: 'Diretor Marcos Tavares',
+    company: 'Indústria Química Barra Mansa',
+    conversationId: 'conv-105',
+    sectorId: 'diretoria',
+    assigneeId: 'ricardo',
+    status: 'Confirmada',
+    location: 'Sede Executiva - Barra Mansa'
+  }
+];
+
+// ============================================================================
+// UTILITÁRIOS DE FORMATAÇÃO E LÓGICA DE SLA / STATUS
+// ============================================================================
+
+const formatDuration = (totalSeconds) => {
+  if (totalSeconds === null || totalSeconds === undefined || totalSeconds < 0) return '00m 00s';
+  const hrs = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = Math.floor(totalSeconds % 60);
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m`;
+  }
+  return `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+};
+
+const getCurrentTimeStr = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+// ============================================================================
+// COMPONENTE PRINCIPAL: APP
+// ============================================================================
+
+export default function App() {
+  // Estado de Autenticação e Perfil Ativo
+  const [currentUser, setCurrentUser] = useState(null);
+  const [sectorScope, setSectorScope] = useState('my'); // 'my' | 'all'
+  const [activeTab, setActiveTab] = useState('omnichannel'); // 'omnichannel' | 'sla' | 'agenda' | 'settings'
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Estados da Tela de Login
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [recoveryModalOpen, setRecoveryModalOpen] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [recoveryStep, setRecoveryStep] = useState(1); // 1: email, 2: code sent
+
+  // Estados Globais do CRM
+  const [sectors, setSectors] = useState(SECTORS);
+  const [conversations, setConversations] = useState(createInitialConversations);
+  const [appointments, setAppointments] = useState(INITIAL_APPOINTMENTS);
+  const [routingRules, setRoutingRules] = useState(INITIAL_ROUTING_RULES);
+  const [channelDefaults, setChannelDefaults] = useState(INITIAL_CHANNEL_DEFAULTS);
+
+  // Relógio ao vivo para atualização de cronômetros e SLA (tick a cada 1s)
+  const [nowTick, setNowTick] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowTick(Date.now());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Toast de Notificação Corporativa (substitui qualquer alert)
+  const [toast, setToast] = useState(null);
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast((prev) => (prev?.message === message ? null : prev));
+    }, 4000);
+  };
+
+  // Estados da Central Omnichannel
+  const [selectedConvId, setSelectedConvId] = useState('conv-101');
+  const [channelFilter, setChannelFilter] = useState('all'); // 'all' | 'whatsapp' | 'instagram' | 'website'
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'unread' | 'priority' | 'no_first_reply' | 'sla_overdue' | 'answered'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [messageInput, setMessageInput] = useState('');
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [transferTargetSector, setTransferTargetSector] = useState('sgq');
+  const [transferTargetUser, setTransferTargetUser] = useState('camila');
+
+  // Estados do Copiloto IA Zerbone
+  const [aiAnalysis, setAiAnalysis] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+
+  // Estados da Agenda & Compromissos
+  const [agendaFilterSector, setAgendaFilterSector] = useState('all');
+  const [agendaFilterStatus, setAgendaFilterStatus] = useState('all');
+  const [newAptModalOpen, setNewAptModalOpen] = useState(false);
+  const [newAptForm, setNewAptForm] = useState({
+    title: '',
+    type: 'Auditoria / Diagnóstico',
+    date: '2026-12-04',
+    time: '10:00',
+    shift: 'Manhã',
+    conversationId: 'conv-101',
+    location: 'Videoconferência (Google Meet)'
+  });
+
+  // Estados de Configurações & Simulador
+  const [newRuleKeyword, setNewRuleKeyword] = useState('');
+  const [newRuleSector, setNewRuleSector] = useState('sgq');
+  const [simChannel, setSimChannel] = useState('whatsapp');
+  const [simClientName, setSimClientName] = useState('Henrique Almeida');
+  const [simCompany, setSimCompany] = useState('Siderúrgica Sul Vale');
+  const [simMessage, setSimMessage] = useState('Precisamos de consultoria para auditoria ISO 9001 e revisão de fluxograma.');
+  const [simResult, setSimResult] = useState(null);
+
+  const chatEndRef = useRef(null);
+
+  // ============================================================================
+  // LÓGICA DE LOGIN E CONTROLE DE ACESSO
+  // ============================================================================
+
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    setLoginError('');
+
+    const cleanEmail = loginEmail.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.endsWith('@zerboneassociados.com.br')) {
+      setLoginError('Utilize um e-mail corporativo válido (@zerboneassociados.com.br).');
+      return;
+    }
+    if (!loginPassword || loginPassword.length < 4) {
+      setLoginError('Informe sua senha corporativa (mínimo 4 caracteres).');
+      return;
+    }
+
+    const foundMember =
+      TEAM_MEMBERS.find((m) => m.email.toLowerCase() === cleanEmail) || TEAM_MEMBERS[0];
+    loginAsMember(foundMember);
+  };
+
+  const loginAsMember = (member) => {
+    setCurrentUser(member);
+    setSectorScope(member.globalAccess ? 'all' : 'my');
+    setLoginError('');
+    showToast(`Bem-vindo(a), ${member.name} (${member.sectorLabel})`);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    setLoginEmail('');
+    setLoginPassword('');
+    setActiveTab('omnichannel');
+  };
+
+  // ============================================================================
+  // CÁLCULO DINÂMICO DE MÉTRICAS DE SLA E STATUS DOS ATENDIMENTOS
+  // ============================================================================
+
+  const enrichedConversations = useMemo(() => {
+    return conversations.map((conv) => {
+      const sector = sectors.find((s) => s.id === conv.sectorId) || sectors[0];
+      const assignee = TEAM_MEMBERS.find((m) => m.id === conv.assigneeId) || TEAM_MEMBERS[0];
+      const slaLimitSeconds = sector.slaMinutes * 60;
+
+      let elapsedSeconds = 0;
+      if (!conv.firstResponseDone && conv.waitingSince) {
+        elapsedSeconds = Math.max(0, Math.floor((nowTick - conv.waitingSince) / 1000));
+      }
+
+      const isOverdue = !conv.firstResponseDone && elapsedSeconds > slaLimitSeconds;
+      const slaProgress = conv.firstResponseDone
+        ? 0
+        : Math.min(100, Math.round((elapsedSeconds / slaLimitSeconds) * 100));
+
+      return {
+        ...conv,
+        sector,
+        assignee,
+        slaLimitSeconds,
+        elapsedSeconds,
+        isOverdue,
+        slaProgress
+      };
+    });
+  }, [conversations, sectors, nowTick]);
+
+  // Filtro pelo alternador "Meu Setor" vs "Todos os Setores"
+  const scopedConversations = useMemo(() => {
+    if (!currentUser) return [];
+    if (sectorScope === 'all') return enrichedConversations;
+    return enrichedConversations.filter((c) => c.sectorId === currentUser.sectorId);
+  }, [enrichedConversations, currentUser, sectorScope]);
+
+  // Estatísticas Executivas de SLA
+  const slaStats = useMemo(() => {
+    const activeWaiting = scopedConversations.filter((c) => !c.firstResponseDone);
+    const overdueList = activeWaiting.filter((c) => c.isOverdue);
+    const withinSlaCount = scopedConversations.filter((c) => !c.isOverdue).length;
+    const totalCount = scopedConversations.length || 1;
+    const withinSlaPercent = Math.round((withinSlaCount / totalCount) * 100);
+
+    const avgWaitSeconds =
+      activeWaiting.length > 0
+        ? Math.round(
+            activeWaiting.reduce((acc, item) => acc + item.elapsedSeconds, 0) / activeWaiting.length
+          )
+        : 0;
+
+    return {
+      avgWaitSeconds,
+      overdueCount: overdueList.length,
+      noFirstReplyCount: activeWaiting.length,
+      withinSlaCount,
+      withinSlaPercent,
+      alertBadgeCount: overdueList.length + activeWaiting.filter((c) => !c.isOverdue).length
+    };
+  }, [scopedConversations]);
+
+  // Conversas filtradas na Central Omnichannel
+  const filteredConversations = useMemo(() => {
+    return scopedConversations
+      .filter((c) => {
+        if (channelFilter !== 'all' && c.channel !== channelFilter) return false;
+        if (statusFilter === 'unread' && !c.unread) return false;
+        if (statusFilter === 'priority' && !c.priority) return false;
+        if (statusFilter === 'no_first_reply' && c.firstResponseDone) return false;
+        if (statusFilter === 'sla_overdue' && !c.isOverdue) return false;
+        if (statusFilter === 'answered' && !c.firstResponseDone) return false;
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const matchName = c.clientName.toLowerCase().includes(q);
+          const matchComp = c.company.toLowerCase().includes(q);
+          const matchMsg = c.messages.some((m) => m.text.toLowerCase().includes(q));
+          return matchName || matchComp || matchMsg;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        // Prioriza atrasados SLA e não respondidos no topo
+        if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
+        if (a.firstResponseDone !== b.firstResponseDone) return a.firstResponseDone ? 1 : -1;
+        return b.lastUpdated - a.lastUpdated;
+      });
+  }, [scopedConversations, channelFilter, statusFilter, searchQuery]);
+
+  // Seleciona automaticamente uma conversa válida ao trocar de escopo/filtro
+  useEffect(() => {
+    if (
+      filteredConversations.length > 0 &&
+      !filteredConversations.some((c) => c.id === selectedConvId)
+    ) {
+      setSelectedConvId(filteredConversations[0].id);
+    }
+  }, [filteredConversations, selectedConvId]);
+
+  const activeConversation = useMemo(() => {
+    return (
+      scopedConversations.find((c) => c.id === selectedConvId) ||
+      filteredConversations[0] ||
+      null
+    );
+  }, [scopedConversations, filteredConversations, selectedConvId]);
+
+  // Scroll automático no chat ao enviar mensagem
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [activeConversation?.messages?.length]);
+
+  // ============================================================================
+  // COPILOTO IA ZERBONE (GEMINI API COM FALLBACK INTELIGENTE INSTANTÂNEO)
+  // ============================================================================
+
+  const generateAiInsights = async (conv) => {
+    if (!conv) return;
+    setAiLoading(true);
+
+    const lastClientMessages = conv.messages
+      .filter((m) => m.sender === 'client')
+      .map((m) => m.text)
+      .join(' ');
+
+    // Fallback determinístico contextualizado caso a API não responda ou sem rede
+    const buildContextualFallback = () => {
+      const sectorName = conv.sector.name;
+      let urgency = conv.isOverdue || conv.priority ? 'Alta (Ação Imediata)' : 'Média-Alta';
+      let intent = 'Solicitação de Consultoria Especializada';
+      let summary = `${conv.company} (${conv.city}) busca suporte técnico na área de ${sectorName}.`;
+      let suggestion = `Olá ${conv.clientName.split(' ')[0]}, tudo bem? Aqui é ${currentUser?.name}, da Zerbone & Associados. Recebemos sua demanda sobre ${sectorName} para a ${conv.company} e já estamos analisando os detalhes para agendarmos nosso diagnóstico técnico. Qual o melhor horário hoje ou amanhã para falarmos?`;
+
+      if (conv.sectorId === 'sgq') {
+        intent = 'Certificação / Auditoria ISO 9001:2015';
+        summary = `${conv.company} solicita diagnóstico/adequação do Sistema de Gestão da Qualidade (ISO 9001) com prazo sensível.`;
+        suggestion = `Olá ${conv.clientName.split(' ')[0]}! Aqui é ${currentUser?.name} da equipe de SGQ & ISO 9001 da Zerbone & Associados. Já avaliamos a necessidade da ${conv.company} e podemos realizar o Diagnóstico de Aderência ISO 9001:2015 ainda esta semana. Posso reservar uma janela na agenda técnica?`;
+      } else if (conv.sectorId === 'processos') {
+        intent = 'Mapeamento de Processos & Eficiência Lean';
+        summary = `${conv.company} busca redução de gargalos operacionais e padronização de fluxogramas.`;
+        suggestion = `Olá ${conv.clientName.split(' ')[0]}! Sou ${currentUser?.name}, especialista em Processos e Lean na Zerbone & Associados. Podemos estruturar o mapeamento de fluxo de valor (VSM) na ${conv.company} para eliminar retrabalhos. Podemos agendar uma visita técnica inicial?`;
+      } else if (conv.sectorId === 'dho') {
+        intent = 'Desenvolvimento de Lideranças & Treinamento In-Company';
+        summary = `${conv.company} deseja capacitar lideranças e equipes operacionais sob medida.`;
+        suggestion = `Olá ${conv.clientName.split(' ')[0]}! Aqui é ${currentUser?.name} do núcleo de DHO da Zerbone & Associados. Temos programas executivos personalizados para desenvolvimento de líderes e equipes. Gostaria de receber a ementa e agendar um alinhamento rápido?`;
+      } else if (conv.sectorId === 'triagem') {
+        intent = 'Cotação / Proposta Comercial Integrada';
+        summary = `${conv.company} solicita proposta comercial e escopo de consultoria em gestão.`;
+        suggestion = `Olá ${conv.clientName.split(' ')[0]}, bem-vindo(a) à Zerbone & Associados! Sou ${currentUser?.name}. Para elaborarmos uma proposta assertiva para a ${conv.company}, gostaria de fazer uma breve reunião de 20 minutos para entender suas metas. Amanhã às 10h ou 15h funciona para você?`;
+      }
+
+      return { urgency, intent, summary, suggestion };
+    };
+
+    try {
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const prompt = `Você é o Copiloto IA da consultoria corporativa Zerbone & Associados (Volta Redonda - RJ).
+Analise este atendimento:
+Cliente: ${conv.clientName} (${conv.company} - ${conv.city})
+Setor: ${conv.sector.name}
+Atendente atual: ${currentUser?.name}
+Mensagens do cliente: "${lastClientMessages}"
+
+Retorne APENAS um JSON válido com as chaves:
+- "urgency": string curta (ex: "Alta - SLA Crítico", "Média-Alta")
+- "intent": string curta descrevendo a intenção comercial/técnica
+- "summary": resumo executivo de 1 frase
+- "suggestion": resposta pronta, cordial, executiva e persuasiva assinada por ${currentUser?.name} da Zerbone & Associados.`;
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!response.ok) throw new Error('Fallback acionado');
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (rawText) {
+        const parsed = JSON.parse(rawText);
+        setAiAnalysis(parsed);
+      } else {
+        setAiAnalysis(buildContextualFallback());
+      }
+    } catch {
+      setAiAnalysis(buildContextualFallback());
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeConversation && activeTab === 'omnichannel') {
+      generateAiInsights(activeConversation);
+    }
+  }, [activeConversation?.id, activeTab]);
+
+  // ============================================================================
+  // AÇÕES DA CENTRAL OMNICHANNEL
+  // ============================================================================
+
+  const handleSendMessage = (customText = null) => {
+    const textToSend = (customText !== null ? customText : messageInput).trim();
+    if (!textToSend || !activeConversation || !currentUser) return;
+
+    const newMsg = {
+      id: `msg-${Date.now()}`,
+      sender: 'agent',
+      senderName: currentUser.name,
+      text: textToSend,
+      time: getCurrentTimeStr()
+    };
+
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id !== activeConversation.id) return c;
+        return {
+          ...c,
+          unread: false,
+          firstResponseDone: true,
+          waitingSince: null,
+          lastUpdated: Date.now(),
+          messages: [...c.messages, newMsg]
+        };
+      })
+    );
+
+    if (customText === null) setMessageInput('');
+    showToast('Mensagem enviada e SLA de 1ª resposta registrado!');
+  };
+
+  const toggleConversationFlag = (convId, field) => {
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id !== convId) return c;
+        if (field === 'priority') {
+          return { ...c, priority: !c.priority };
+        }
+        if (field === 'answered') {
+          const nextDone = !c.firstResponseDone;
+          return {
+            ...c,
+            firstResponseDone: nextDone,
+            unread: false,
+            waitingSince: nextDone ? null : Date.now()
+          };
+        }
+        return c;
+      })
+    );
+  };
+
+  const handleSelectConversation = (convId) => {
+    setSelectedConvId(convId);
+    setConversations((prev) =>
+      prev.map((c) => (c.id === convId ? { ...c, unread: false } : c))
+    );
+  };
+
+  const openTransferModal = () => {
+    if (!activeConversation) return;
+    const otherSector = sectors.find((s) => s.id !== activeConversation.sectorId) || sectors[0];
+    setTransferTargetSector(otherSector.id);
+    const defaultMember =
+      TEAM_MEMBERS.find((m) => m.sectorId === otherSector.id) || TEAM_MEMBERS[0];
+    setTransferTargetUser(defaultMember.id);
+    setTransferModalOpen(true);
+  };
+
+  const confirmTransfer = () => {
+    if (!activeConversation || !currentUser) return;
+    const oldSector = sectors.find((s) => s.id === activeConversation.sectorId);
+    const newSector = sectors.find((s) => s.id === transferTargetSector);
+    const newAssignee = TEAM_MEMBERS.find((m) => m.id === transferTargetUser);
+
+    const auditEvent = {
+      id: `sys-${Date.now()}`,
+      sender: 'system',
+      text: `Atendimento transferido de ${oldSector?.shortName} para ${newSector?.shortName} (Resp.: ${newAssignee?.name}) por ${currentUser.name} às ${getCurrentTimeStr()}`,
+      time: getCurrentTimeStr()
+    };
+
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id !== activeConversation.id) return c;
+        return {
+          ...c,
+          sectorId: transferTargetSector,
+          assigneeId: transferTargetUser,
+          lastUpdated: Date.now(),
+          messages: [...c.messages, auditEvent]
+        };
+      })
+    );
+
+    setTransferModalOpen(false);
+    showToast(`Atendimento transferido para ${newSector?.shortName}`);
+  };
+
+  const handleRespondNowFromSla = (convId) => {
+    setSelectedConvId(convId);
+    setConversations((prev) =>
+      prev.map((c) => (c.id === convId ? { ...c, unread: false } : c))
+    );
+    setActiveTab('omnichannel');
+  };
+
+  // ============================================================================
+  // AÇÕES DE AGENDA & COMPROMISSOS
+  // ============================================================================
+
+  const openNewAppointmentModal = (preselectedConvId = null) => {
+    const targetConvId = preselectedConvId || activeConversation?.id || conversations[0]?.id;
+    const targetConv = conversations.find((c) => c.id === targetConvId);
+    setNewAptForm({
+      title: targetConv ? `Reunião Diagnóstica - ${targetConv.company}` : '',
+      type: 'Auditoria / Diagnóstico',
+      date: '2026-12-04',
+      time: '10:00',
+      shift: 'Manhã',
+      conversationId: targetConvId,
+      location: 'Videoconferência (Google Meet)'
+    });
+    setNewAptModalOpen(true);
+  };
+
+  const handleCreateAppointment = (e) => {
+    e.preventDefault();
+    const linkedConv = conversations.find((c) => c.id === newAptForm.conversationId);
+    if (!linkedConv || !newAptForm.title.trim()) return;
+
+    const hourNum = parseInt(newAptForm.time.split(':')[0], 10);
+    const computedShift = hourNum < 12 ? 'Manhã' : hourNum < 18 ? 'Tarde' : 'Noite';
+
+    const newApt = {
+      id: `apt-${Date.now()}`,
+      title: newAptForm.title,
+      type: newAptForm.type,
+      date: newAptForm.date,
+      time: newAptForm.time,
+      shift: computedShift,
+      clientName: linkedConv.clientName,
+      company: linkedConv.company,
+      conversationId: linkedConv.id,
+      sectorId: linkedConv.sectorId,
+      assigneeId: currentUser?.id || linkedConv.assigneeId,
+      status: 'Confirmada',
+      location: newAptForm.location
+    };
+
+    setAppointments((prev) => [newApt, ...prev]);
+
+    // Registra na timeline do chat vinculado
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id !== linkedConv.id) return c;
+        return {
+          ...c,
+          messages: [
+            ...c.messages,
+            {
+              id: `sys-apt-${Date.now()}`,
+              sender: 'system',
+              text: `Compromisso "${newApt.title}" agendado para ${newApt.date.split('-').reverse().join('/')} às ${newApt.time} por ${currentUser?.name}`,
+              time: getCurrentTimeStr()
+            }
+          ]
+        };
+      })
+    );
+
+    setNewAptModalOpen(false);
+    showToast('Compromisso cadastrado e vinculado ao atendimento!');
+  };
+
+  // ============================================================================
+  // MOTOR DE REGRAS E SIMULADOR DE ROTEAMENTO AO VIVO
+  // ============================================================================
+
+  const evaluateRouting = (channel, messageText) => {
+    const normalized = messageText.toLowerCase();
+    const matchedRule = routingRules.find(
+      (r) => r.active && normalized.includes(r.keyword.toLowerCase())
+    );
+
+    const targetSectorId = matchedRule ? matchedRule.sectorId : channelDefaults[channel];
+    const targetSector = sectors.find((s) => s.id === targetSectorId) || sectors[0];
+    const targetAssignee =
+      TEAM_MEMBERS.find((m) => m.id === targetSector.leadId) || TEAM_MEMBERS[0];
+
+    return {
+      matchedRule: matchedRule || null,
+      reason: matchedRule
+        ? `Palavra-chave detectada: "${matchedRule.keyword}"`
+        : `Regra Padrão do Canal (${channel.toUpperCase()})`,
+      sector: targetSector,
+      assignee: targetAssignee,
+      slaMinutes: targetSector.slaMinutes
+    };
+  };
+
+  const handleRunSimulation = () => {
+    const result = evaluateRouting(simChannel, simMessage);
+    setSimResult(result);
+  };
+
+  const handleInjectSimulatedTicket = () => {
+    const result = simResult || evaluateRouting(simChannel, simMessage);
+    const newConv = {
+      id: `conv-${Date.now()}`,
+      clientName: simClientName || 'Cliente Simulado',
+      company: simCompany || 'Empresa Sul Fluminense Ltda',
+      city: 'Volta Redonda - RJ',
+      phone: simChannel === 'instagram' ? '@cliente.vr' : '(24) 99900-1122',
+      channel: simChannel,
+      sectorId: result.sector.id,
+      assigneeId: result.assignee.id,
+      unread: true,
+      priority: Boolean(result.matchedRule),
+      firstResponseDone: false,
+      waitingSince: Date.now(),
+      lastUpdated: Date.now(),
+      messages: [
+        {
+          id: `msg-sim-${Date.now()}`,
+          sender: 'client',
+          text: simMessage,
+          time: getCurrentTimeStr()
+        }
+      ]
+    };
+
+    setConversations((prev) => [newConv, ...prev]);
+    setSectorScope('all');
+    setSelectedConvId(newConv.id);
+    setActiveTab('omnichannel');
+    showToast(`Ticket roteado para ${result.sector.shortName} e inserido na fila!`);
+  };
+
+  // ============================================================================
+  // COMPONENTES AUXILIARES DE BADGES VISUAIS
+  // ============================================================================
+
+  const renderChannelBadge = (channel) => {
+    if (channel === 'whatsapp') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+          <Phone className="w-3 h-3" /> WhatsApp
+        </span>
+      );
+    }
+    if (channel === 'instagram') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gradient-to-r from-pink-500/15 via-rose-500/15 to-amber-500/15 text-pink-800 border border-pink-200">
+          <Instagram className="w-3 h-3 text-pink-600" /> Instagram
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#0A192F] text-[#D4AF37] border border-[#0F2342]">
+        <Globe className="w-3 h-3" /> Site Institucional
+      </span>
+    );
+  };
+
+  const renderStatusBadges = (conv) => {
+    return (
+      <div className="flex flex-wrap items-center gap-1">
+        {conv.unread && (
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-600 text-white">
+            Não Lida
+          </span>
+        )}
+        {conv.priority && (
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
+            <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-600" /> Prioritária
+          </span>
+        )}
+        {conv.isOverdue ? (
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-600 text-white animate-pulse">
+            <AlertTriangle className="w-2.5 h-2.5" /> Em Atraso SLA
+          </span>
+        ) : !conv.firstResponseDone ? (
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-900 border border-amber-400">
+            <Clock className="w-2.5 h-2.5" /> Sem 1ª Resposta
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <CheckCircle2 className="w-2.5 h-2.5" /> Respondida
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  // ============================================================================
+  // TELA 1: LOGIN CORPORATIVO & ACESSO RÁPIDO EM 1 CLIQUE
+  // ============================================================================
+
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen bg-[#0A192F] text-slate-100 flex flex-col justify-between relative overflow-x-hidden">
+        {/* Padrão sutil de fundo executivo */}
+        <div
+          className="absolute inset-0 opacity-10 pointer-events-none"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 20% 20%, #D4AF37 1px, transparent 1px), radial-gradient(circle at 80% 80%, #D4AF37 1px, transparent 1px)',
+            backgroundSize: '48px 48px'
+          }}
+        />
+
+        {/* Barra superior institucional */}
+        <header className="relative z-10 border-b border-slate-800/80 bg-[#0A192F]/90 backdrop-blur px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#9E7B1C] flex items-center justify-center shadow-lg shadow-amber-950/50">
+              <Shield className="w-6 h-6 text-[#0A192F]" strokeWidth={2.3} />
+            </div>
+            <div>
+              <span className="text-lg font-bold tracking-wide text-white block leading-none">
+                ZERBONE <span className="text-[#D4AF37]">&</span> ASSOCIADOS
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                Consultoria em Gestão • Volta Redonda - RJ
+              </span>
+            </div>
+          </div>
+          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 bg-[#0F2342] px-3 py-1.5 rounded-full border border-slate-700/70">
+            <Lock className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <span>Ambiente Corporativo Criptografado</span>
+          </div>
+        </header>
+
+        {/* Conteúdo Central de Autenticação */}
+        <main className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-8">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#D4AF37]/30">
+            {/* Coluna Esquerda: Formulário de Login */}
+            <div className="lg:col-span-6 p-6 sm:p-10 bg-white text-slate-900 flex flex-col justify-center">
+              <div className="mb-6">
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#0A192F] text-[#D4AF37] mb-3">
+                  CRM Omnichannel Corporativo
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-bold text-[#0A192F] tracking-tight">
+                  Acesso ao Portal Operacional
+                </h1>
+                <p className="text-sm text-slate-600 mt-1.5">
+                  Insira suas credenciais corporativas ou utilize o acesso rápido de perfil ao lado.
+                </p>
+              </div>
+
+              {loginError && (
+                <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2.5 text-xs font-medium text-red-800">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                  <span>{loginError}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                    E-mail Corporativo
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="nome.sobrenome@zerboneassociados.com.br"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:border-[#0A192F] transition"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Senha de Acesso
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecoveryEmail(loginEmail);
+                        setRecoveryStep(1);
+                        setRecoveryModalOpen(true);
+                      }}
+                      className="text-xs font-semibold text-[#0F2342] hover:text-[#C5A028] transition"
+                    >
+                      Esqueci minha senha
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="w-full pl-10 pr-11 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:border-[#0A192F] transition"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label="Exibir ou ocultar senha"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 px-4 rounded-lg bg-[#0A192F] hover:bg-[#0F2342] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-slate-900/20 border border-[#D4AF37]/40 transition cursor-pointer"
+                >
+                  <span>Entrar no Sistema</span>
+                  <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
+                </button>
+              </form>
+
+              <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>ISO 9001 • Governança • DHO • Lean</span>
+                <span className="font-semibold text-[#0A192F]">v4.2 Enterprise</span>
+              </div>
+            </div>
+
+            {/* Coluna Direita: Acesso Rápido em 1 Clique (5 Colaboradores) */}
+            <div className="lg:col-span-6 p-6 sm:p-10 bg-gradient-to-br from-[#0A192F] via-[#0F2342] to-[#081224] text-white flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-slate-800">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5" /> Acesso Rápido em 1 Clique
+                  </span>
+                  <span className="text-[11px] text-slate-400">Perfis Corporativos</span>
+                </div>
+                <h2 className="text-lg font-bold text-white mb-1">
+                  Equipe Zerbone & Associados
+                </h2>
+                <p className="text-xs text-slate-300 mb-5">
+                  Selecione um colaborador abaixo para autenticar imediatamente com as permissões do respectivo departamento:
+                </p>
+
+                <div className="space-y-2.5">
+                  {TEAM_MEMBERS.map((member) => (
+                    <button
+                      key={member.id}
+                      type="button"
+                      onClick={() => loginAsMember(member)}
+                      className="w-full text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#D4AF37]/70 transition flex items-center justify-between group cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs border shrink-0 ${member.avatarBg}`}
+                        >
+                          {member.initials}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-sm text-white truncate group-hover:text-[#D4AF37] transition">
+                              {member.name}
+                            </p>
+                            {member.globalAccess && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-[#D4AF37] text-[#0A192F] shrink-0">
+                                Acesso Global
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-300 truncate">
+                            {member.role} • <span className="text-amber-200/90">{member.sectorLabel}</span>
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#D4AF37] group-hover:translate-x-0.5 transition shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-white/10 text-[11px] text-slate-400 flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                <span>Sede: Vila Santa Cecília, Volta Redonda - RJ • Atendimento Sul Fluminense</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        {/* Modal Interativo de Recuperação de Senha */}
+        {recoveryModalOpen && (
+          <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white text-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-[#D4AF37] flex items-center justify-center">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-bold text-base text-[#0A192F]">Recuperação de Credencial</h3>
+                </div>
+                <button
+                  onClick={() => setRecoveryModalOpen(false)}
+                  className="text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {recoveryStep === 1 ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setRecoveryStep(2);
+                  }}
+                  className="space-y-4"
+                >
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Informe seu e-mail corporativo <strong>@zerboneassociados.com.br</strong>. Enviaremos um código de verificação e link temporário de redefinição.
+                  </p>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      E-mail Corporativo
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={recoveryEmail}
+                      onChange={(e) => setRecoveryEmail(e.target.value)}
+                      placeholder="colaborador@zerboneassociados.com.br"
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setRecoveryModalOpen(false)}
+                      className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0A192F] text-[#D4AF37] hover:bg-[#0F2342]"
+                    >
+                      Enviar Código de Redefinição
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-4 text-center py-2">
+                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-slate-900">Solicitação Enviada!</h4>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Enviamos um código token e o link de redefinição para{' '}
+                      <span className="font-semibold text-[#0A192F]">
+                        {recoveryEmail || 'seu e-mail corporativo'}
+                      </span>
+                      .
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRecoveryModalOpen(false)}
+                    className="w-full py-2.5 rounded-lg bg-[#0A192F] text-white text-xs font-semibold hover:bg-[#0F2342]"
+                  >
+                    Voltar ao Login
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // LAYOUT LOGADO DO CRM OMNICHANNEL ZERBONE & ASSOCIADOS
+  // ============================================================================
+
+  const activeUserSectorObj = sectors.find((s) => s.id === currentUser.sectorId);
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col lg:flex-row">
+      {/* Toast Flutuante */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-[#0A192F] text-white px-4 py-3 rounded-xl shadow-2xl border border-[#D4AF37] flex items-center gap-3 max-w-sm animate-bounce">
+          <CheckCircle2 className="w-5 h-5 text-[#D4AF37] shrink-0" />
+          <span className="text-xs font-medium">{toast.message}</span>
+        </div>
+      )}
+
+      {/* SIDEBAR CORPORATIVA (AZUL-MARINHO & DOURADO) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#0A192F] text-white flex flex-col justify-between border-r border-slate-800 transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div>
+          {/* Marca Zerbone & Associados */}
+          <div className="p-5 border-b border-slate-800/90 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#9E7B1C] flex items-center justify-center shadow">
+                <Shield className="w-5 h-5 text-[#0A192F]" strokeWidth={2.4} />
+              </div>
+              <div>
+                <div className="font-bold text-sm tracking-wide text-white leading-tight">
+                  ZERBONE <span className="text-[#D4AF37]">&</span> ASSOC.
+                </div>
+                <div className="text-[10px] uppercase tracking-widest text-slate-400">
+                  CRM Omnichannel
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden text-slate-400 hover:text-white p-1"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Navegação Principal */}
+          <nav className="p-3 space-y-1.5 mt-2">
+            <button
+              onClick={() => {
+                setActiveTab('omnichannel');
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                activeTab === 'omnichannel'
+                  ? 'bg-[#0F2342] text-[#D4AF37] border border-[#D4AF37]/40 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <MessageSquare className="w-4 h-4" />
+                Central Omnichannel
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-white">
+                {scopedConversations.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveTab('sla');
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                activeTab === 'sla'
+                  ? 'bg-[#0F2342] text-[#D4AF37] border border-[#D4AF37]/40 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Clock className="w-4 h-4" />
+                Tempo de Espera & SLA
+              </span>
+              {slaStats.alertBadgeCount > 0 && (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    slaStats.overdueCount > 0
+                      ? 'bg-red-600 text-white animate-pulse'
+                      : 'bg-amber-500 text-[#0A192F]'
+                  }`}
+                >
+                  {slaStats.alertBadgeCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveTab('agenda');
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                activeTab === 'agenda'
+                  ? 'bg-[#0F2342] text-[#D4AF37] border border-[#D4AF37]/40 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Calendar className="w-4 h-4" />
+                Agenda & Compromissos
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-slate-200">
+                {appointments.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveTab('settings');
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'bg-[#0F2342] text-[#D4AF37] border border-[#D4AF37]/40 shadow-sm'
+                  : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Settings className="w-4 h-4" />
+                Configurações & Setores
+              </span>
+            </button>
+          </nav>
+
+          {/* Resumo Rápido de Canais Conectados */}
+          <div className="mx-3 mt-6 p-3.5 rounded-xl bg-[#0F2342]/80 border border-slate-800 space-y-2.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
+              Canais Integrados (Online)
+            </div>
+            <div className="flex items-center justify-between text-xs text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" /> WhatsApp Business
+              </span>
+              <span className="text-[11px] font-semibold text-white">
+                {scopedConversations.filter((c) => c.channel === 'whatsapp').length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-pink-400" /> Instagram Direct
+              </span>
+              <span className="text-[11px] font-semibold text-white">
+                {scopedConversations.filter((c) => c.channel === 'instagram').length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-400" /> Site Institucional
+              </span>
+              <span className="text-[11px] font-semibold text-white">
+                {scopedConversations.filter((c) => c.channel === 'website').length}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Rodapé da Sidebar: Perfil & Troca Rápida */}
+        <div className="p-3 border-t border-slate-800 bg-[#081224]">
+          <div className="flex items-center gap-2.5 mb-3 px-1">
+            <div
+              className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs border shrink-0 ${currentUser.avatarBg}`}
+            >
+              {currentUser.initials}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white truncate">{currentUser.name}</p>
+              <p className="text-[11px] text-slate-400 truncate">{currentUser.role}</p>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="w-full py-2 px-3 rounded-lg bg-white/5 hover:bg-red-950/60 text-slate-300 hover:text-red-200 border border-white/10 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Trocar Perfil / Sair</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* ÁREA PRINCIPAL (HEADER + CONTEÚDO DO MÓDULO) */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* HEADER CORPORATIVO COM ALTERNADOR DE SETOR */}
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base sm:text-lg font-bold text-[#0A192F]">
+                  {activeTab === 'omnichannel' && 'Central de Atendimento Omnichannel'}
+                  {activeTab === 'sla' && 'Monitoramento de Tempo de Espera & SLA'}
+                  {activeTab === 'agenda' && 'Agenda Corporativa & Compromissos'}
+                  {activeTab === 'settings' && 'Configurações de Setores & Roteamento'}
+                </h1>
+              </div>
+              <p className="text-xs text-slate-500 hidden sm:block">
+                Unidade Volta Redonda - RJ • Operador:{' '}
+                <strong className="text-slate-700">{currentUser.name}</strong> ({activeUserSectorObj?.shortName})
+              </p>
+            </div>
+          </div>
+
+          {/* Controles Direitos: Alternador Meu Setor vs Todos os Setores */}
+          <div className="flex items-center gap-3">
+            <div className="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center">
+              <button
+                type="button"
+                onClick={() => setSectorScope('my')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  sectorScope === 'my'
+                    ? 'bg-[#0A192F] text-[#D4AF37] shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <UserCheck className="w-3.5 h-3.5" />
+                <span>Meu Setor</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSectorScope('all')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  sectorScope === 'all'
+                    ? 'bg-[#0A192F] text-[#D4AF37] shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Todos os Setores</span>
+              </button>
+            </div>
+
+            {slaStats.overdueCount > 0 && (
+              <button
+                onClick={() => setActiveTab('sla')}
+                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition cursor-pointer"
+              >
+                <Bell className="w-3.5 h-3.5 text-red-600 animate-bounce" />
+                <span>{slaStats.overdueCount} SLA em Atraso</span>
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* ========================================================================
+            MÓDULO 2: CENTRAL OMNICHANNEL
+           ======================================================================== */}
+        {activeTab === 'omnichannel' && (
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-65px)]">
+            {/* COLUNA ESQUERDA: FILA UNIFICADA DE ATENDIMENTOS */}
+            <div className="lg:col-span-4 xl:col-span-3 bg-white border-r border-slate-200 flex flex-col">
+              {/* Busca e Filtros */}
+              <div className="p-3.5 border-b border-slate-200 space-y-2.5 bg-slate-50/70">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar empresa, cliente ou assunto..."
+                    className="w-full pl-9 pr-3 py-2 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#D4AF37]"
+                  />
+                </div>
+
+                {/* Filtro de Canais */}
+                <div className="flex items-center gap-1 overflow-x-auto pb-1">
+                  {[
+                    { id: 'all', label: 'Todos' },
+                    { id: 'whatsapp', label: 'WhatsApp' },
+                    { id: 'instagram', label: 'Instagram' },
+                    { id: 'website', label: 'Site' }
+                  ].map((ch) => (
+                    <button
+                      key={ch.id}
+                      onClick={() => setChannelFilter(ch.id)}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap transition cursor-pointer ${
+                        channelFilter === ch.id
+                          ? 'bg-[#0A192F] text-[#D4AF37]'
+                          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {ch.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Filtro de Status Operacional */}
+                <div className="flex items-center gap-1.5">
+                  <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="w-full bg-white border border-slate-200 rounded-md px-2 py-1 text-[11px] font-medium text-slate-700 focus:outline-none"
+                  >
+                    <option value="all">Todos os Status ({scopedConversations.length})</option>
+                    <option value="sla_overdue">Em Atraso SLA</option>
+                    <option value="no_first_reply">Sem 1ª Resposta</option>
+                    <option value="unread">Não Lidas</option>
+                    <option value="priority">Prioritárias</option>
+                    <option value="answered">Respondidas</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Lista de Cards de Conversa */}
+              <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+                {filteredConversations.length === 0 ? (
+                  <div className="p-8 text-center">
+                    <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                    <p className="text-xs font-semibold text-slate-600">
+                      Nenhum atendimento neste filtro
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      Altere para "Todos os Setores" no topo ou limpe os filtros.
+                    </p>
+                  </div>
+                ) : (
+                  filteredConversations.map((conv) => {
+                    const isSelected = activeConversation?.id === conv.id;
+                    const lastMsg = conv.messages[conv.messages.length - 1];
+
+                    return (
+                      <div
+                        key={conv.id}
+                        onClick={() => handleSelectConversation(conv.id)}
+                        className={`p-3.5 cursor-pointer transition relative ${
+                          isSelected
+                            ? 'bg-[#0A192F]/[0.04] border-l-4 border-l-[#D4AF37]'
+                            : 'hover:bg-slate-50 border-l-4 border-l-transparent'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <div className="min-w-0">
+                            <h3 className="text-xs font-bold text-[#0A192F] truncate">
+                              {conv.clientName}
+                            </h3>
+                            <p className="text-[11px] font-medium text-slate-500 truncate">
+                              {conv.company}
+                            </p>
+                          </div>
+
+                          {/* Cronômetro Dinâmico de Espera */}
+                          {!conv.firstResponseDone ? (
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[11px] font-bold shrink-0 ${
+                                conv.isOverdue
+                                  ? 'bg-red-100 text-red-700 border border-red-300'
+                                  : 'bg-amber-100 text-amber-900 border border-amber-300'
+                              }`}
+                            >
+                              <Clock className="w-3 h-3" />
+                              {formatDuration(conv.elapsedSeconds)}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-slate-400 shrink-0">
+                              {lastMsg?.time}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Badges de Canal e Setor */}
+                        <div className="flex flex-wrap items-center gap-1.5 my-2">
+                          {renderChannelBadge(conv.channel)}
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${conv.sector.color}`}
+                          >
+                            {conv.sector.shortName}
+                          </span>
+                        </div>
+
+                        {/* Prévia da última mensagem */}
+                        <p className="text-xs text-slate-600 line-clamp-2 mb-2 leading-snug">
+                          {lastMsg?.text}
+                        </p>
+
+                        {/* Badges de Status Operacional */}
+                        {renderStatusBadges(conv)}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            {/* COLUNA CENTRAL: ÁREA DE CONVERSA ATIVA */}
+            <div className="lg:col-span-5 xl:col-span-6 flex flex-col bg-[#F8FAFC] border-r border-slate-200">
+              {activeConversation ? (
+                <>
+                  {/* Cabeçalho do Atendimento Ativo */}
+                  <div className="bg-white px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-sm font-bold text-[#0A192F]">
+                          {activeConversation.clientName}
+                        </h2>
+                        <span className="text-xs text-slate-400">•</span>
+                        <span className="text-xs font-semibold text-slate-700">
+                          {activeConversation.company}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
+                        <span>{activeConversation.city}</span>
+                        <span>•</span>
+                        <span>{activeConversation.phone}</span>
+                        <span>•</span>
+                        <span className="font-semibold text-[#0F2342]">
+                          Resp.: {activeConversation.assignee.name}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Ações Rápidas do Ticket */}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => toggleConversationFlag(activeConversation.id, 'priority')}
+                        title="Marcar ou desmarcar como Prioritária"
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1 transition cursor-pointer ${
+                          activeConversation.priority
+                            ? 'bg-amber-100 text-amber-900 border-amber-300'
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <Star
+                          className={`w-3.5 h-3.5 ${
+                            activeConversation.priority ? 'fill-amber-500 text-amber-600' : ''
+                          }`}
+                        />
+                        <span className="hidden sm:inline">Prioritária</span>
+                      </button>
+
+                      <button
+                        onClick={() => toggleConversationFlag(activeConversation.id, 'answered')}
+                        title="Alternar status de 1ª Resposta"
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1 transition cursor-pointer ${
+                          activeConversation.firstResponseDone
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">
+                          {activeConversation.firstResponseDone ? 'Respondida' : 'Concluir 1ª Resp.'}
+                        </span>
+                      </button>
+
+                      <button
+                        onClick={openTransferModal}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0A192F] text-[#D4AF37] hover:bg-[#0F2342] flex items-center gap-1.5 transition cursor-pointer"
+                      >
+                        <ArrowLeftRight className="w-3.5 h-3.5" />
+                        <span>Transferir Setor</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Barra de Alerta de SLA do Ticket Ativo */}
+                  {!activeConversation.firstResponseDone && (
+                    <div
+                      className={`px-4 py-2 text-xs font-medium flex items-center justify-between border-b ${
+                        activeConversation.isOverdue
+                          ? 'bg-red-600 text-white border-red-700'
+                          : 'bg-amber-50 text-amber-950 border-amber-200'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 shrink-0" />
+                        <span>
+                          {activeConversation.isOverdue
+                            ? `ATENÇÃO: Atendimento em atraso de SLA (Meta: ${activeConversation.sector.slaMinutes} min).`
+                            : `Aguardando 1ª resposta • Meta SLA do setor ${activeConversation.sector.shortName}: ${activeConversation.sector.slaMinutes} min.`}
+                        </span>
+                      </span>
+                      <span className="font-mono font-bold">
+                        {formatDuration(activeConversation.elapsedSeconds)}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Histórico de Mensagens */}
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3 max-h-[420px] lg:max-h-[calc(100vh-310px)]">
+                    {activeConversation.messages.map((msg) => {
+                      if (msg.sender === 'system') {
+                        return (
+                          <div key={msg.id} className="flex justify-center my-2">
+                            <span className="px-3 py-1 rounded-full bg-slate-200/80 text-slate-700 text-[11px] font-medium border border-slate-300 text-center">
+                              {msg.text}
+                            </span>
+                          </div>
+                        );
+                      }
+
+                      const isAgent = msg.sender === 'agent';
+                      return (
+                        <div
+                          key={msg.id}
+                          className={`flex flex-col ${isAgent ? 'items-end' : 'items-start'}`}
+                        >
+                          <div
+                            className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed shadow-sm ${
+                              isAgent
+                                ? 'bg-[#0A192F] text-white rounded-br-sm border border-[#D4AF37]/30'
+                                : 'bg-white text-slate-800 rounded-bl-sm border border-slate-200'
+                            }`}
+                          >
+                            {isAgent && msg.senderName && (
+                              <div className="text-[10px] font-bold text-[#D4AF37] mb-1">
+                                {msg.senderName}
+                              </div>
+                            )}
+                            <p>{msg.text}</p>
+                            <div
+                              className={`text-[10px] mt-1 text-right ${
+                                isAgent ? 'text-slate-400' : 'text-slate-400'
+                              }`}
+                            >
+                              {msg.time}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <div ref={chatEndRef} />
+                  </div>
+
+                  {/* Barra de Respostas Rápidas em 1 Clique */}
+                  <div className="bg-white px-4 pt-2.5 pb-1 border-t border-slate-200">
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <Zap className="w-3.5 h-3.5 text-[#C5A028]" />
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Respostas Rápidas ({activeConversation.sector.shortName})
+                      </span>
+                    </div>
+                    <div className="flex gap-1.5 overflow-x-auto pb-2">
+                      {(
+                        QUICK_REPLIES_BY_SECTOR[activeConversation.sectorId] ||
+                        QUICK_REPLIES_BY_SECTOR.triagem
+                      ).map((tpl, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setMessageInput(tpl)}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-700 hover:text-amber-950 border border-slate-200 hover:border-amber-300 text-[11px] whitespace-nowrap transition cursor-pointer"
+                        >
+                          {tpl.length > 52 ? `${tpl.slice(0, 52)}...` : tpl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Caixa de Envio de Mensagem */}
+                  <div className="bg-white p-3 border-t border-slate-100">
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSendMessage();
+                      }}
+                      className="flex items-center gap-2"
+                    >
+                      <input
+                        type="text"
+                        value={messageInput}
+                        onChange={(e) => setMessageInput(e.target.value)}
+                        placeholder={`Responder para ${activeConversation.clientName} via ${activeConversation.channel.toUpperCase()}...`}
+                        className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:bg-white"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2.5 rounded-xl bg-[#0A192F] hover:bg-[#0F2342] text-[#D4AF37] font-bold text-xs flex items-center gap-1.5 shadow transition cursor-pointer"
+                      >
+                        <span>Enviar</span>
+                        <Send className="w-3.5 h-3.5" />
+                      </button>
+                    </form>
+                  </div>
+                </>
+              ) : (
+                <div className="flex-1 flex items-center justify-center p-8 text-center text-slate-400">
+                  <div>
+                    <MessageSquare className="w-10 h-10 mx-auto mb-2 opacity-40" />
+                    <p className="text-sm font-semibold">Selecione um atendimento à esquerda</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* COLUNA DIREITA: COPILOTO IA ZERBONE & AÇÕES DE AGENDA */}
+            <div className="lg:col-span-3 bg-white p-4 flex flex-col justify-between space-y-4">
+              {activeConversation && (
+                <>
+                  <div className="space-y-4">
+                    {/* Cabeçalho Copiloto IA */}
+                    <div className="p-3.5 rounded-xl bg-gradient-to-br from-[#0A192F] to-[#0F2342] text-white border border-[#D4AF37]/40 shadow-md">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4AF37]">
+                          <Sparkles className="w-4 h-4" /> Copiloto IA Zerbone
+                        </span>
+                        <button
+                          onClick={() => generateAiInsights(activeConversation)}
+                          disabled={aiLoading}
+                          className="text-[11px] text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                        >
+                          <RefreshCw className={`w-3 h-3 ${aiLoading ? 'animate-spin' : ''}`} />
+                          <span>Atualizar</span>
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-slate-300">
+                        Análise executiva em tempo real do contexto e recomendação técnica.
+                      </p>
+                    </div>
+
+                    {/* Conteúdo Analítico da IA */}
+                    {aiLoading ? (
+                      <div className="p-6 text-center space-y-2 border border-slate-100 rounded-xl bg-slate-50">
+                        <RefreshCw className="w-5 h-5 text-[#0A192F] animate-spin mx-auto" />
+                        <p className="text-xs font-medium text-slate-600">
+                          Analisando histórico e escopo...
+                        </p>
+                      </div>
+                    ) : (
+                      aiAnalysis && (
+                        <div className="space-y-3">
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                Classificação & Urgência
+                              </span>
+                              <span className="text-xs font-bold text-[#0A192F]">
+                                {aiAnalysis.urgency}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                Demanda Identificada
+                              </span>
+                              <span className="text-xs font-semibold text-slate-800">
+                                {aiAnalysis.intent}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                Resumo Executivo
+                              </span>
+                              <p className="text-xs text-slate-600 leading-relaxed">
+                                {aiAnalysis.summary}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Sugestão de Resposta IA */}
+                          <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                                Sugestão de Resposta IA
+                              </span>
+                              <Award className="w-3.5 h-3.5 text-[#C5A028]" />
+                            </div>
+                            <p className="text-xs text-slate-800 italic leading-relaxed bg-white p-2.5 rounded-lg border border-amber-100">
+                              "{aiAnalysis.suggestion}"
+                            </p>
+                            <div className="grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setMessageInput(aiAnalysis.suggestion)}
+                                className="py-2 px-2.5 rounded-lg bg-white hover:bg-slate-50 text-[#0A192F] border border-slate-300 text-[11px] font-bold transition cursor-pointer"
+                              >
+                                Usar no Editor
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSendMessage(aiAnalysis.suggestion)}
+                                className="py-2 px-2.5 rounded-lg bg-[#0A192F] hover:bg-[#0F2342] text-[#D4AF37] text-[11px] font-bold transition cursor-pointer"
+                              >
+                                Enviar Direto
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
+
+                  {/* Card de Agendamento Rápido Vinculado */}
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#0A192F]">
+                      <Calendar className="w-4 h-4 text-[#C5A028]" />
+                      <span>Próximo Passo Comercial</span>
+                    </div>
+                    <p className="text-[11px] text-slate-600">
+                      Agende uma reunião diagnóstica ou retorno vinculado diretamente a{' '}
+                      <strong>{activeConversation.company}</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => openNewAppointmentModal(activeConversation.id)}
+                      className="w-full py-2 px-3 rounded-lg bg-white hover:bg-[#0A192F] text-[#0A192F] hover:text-[#D4AF37] border border-[#0A192F] text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Agendar Reunião / Retorno</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================
+            MÓDULO 3: TEMPO DE ESPERA & SLA
+           ======================================================================== */}
+        {activeTab === 'sla' && (
+          <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto w-full">
+            {/* 4 Cards Executivos */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Tempo Médio de Espera
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-[#D4AF37] flex items-center justify-center">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-[#0A192F] font-mono">
+                  {formatDuration(slaStats.avgWaitSeconds)}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Calculado ao vivo sobre tickets ativos
+                </p>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-red-200 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-red-700">
+                    Em Atraso SLA
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-red-100 text-red-700 flex items-center justify-center">
+                    <AlertTriangle className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-red-600">{slaStats.overdueCount}</div>
+                <p className="text-xs text-red-700/80 mt-1">
+                  Excederam o limite do departamento
+                </p>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                    Sem Resposta 1º Contato
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+                    <MessageSquare className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-amber-700">
+                  {slaStats.noFirstReplyCount}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Aguardando primeira interação da equipe
+                </p>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                    Dentro do Prazo SLA
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                    <TrendingUp className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-emerald-700">
+                  {slaStats.withinSlaPercent}%{' '}
+                  <span className="text-sm font-semibold text-slate-500">
+                    ({slaStats.withinSlaCount}/{scopedConversations.length})
+                  </span>
+                </div>
+                <p className="text-xs text-emerald-700/80 mt-1">
+                  Conformidade operacional em tempo real
+                </p>
+              </div>
+            </div>
+
+            {/* Tabela de Monitoramento SLA em Tempo Real */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-[#0A192F] text-white">
+                <div>
+                  <h2 className="text-sm font-bold text-white">
+                    Monitoramento Operacional de Fila & SLA
+                  </h2>
+                  <p className="text-xs text-slate-300">
+                    Acompanhe a barra de consumo do SLA e assuma atendimentos críticos em 1 clique.
+                  </p>
+                </div>
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#D4AF37] text-[#0A192F]">
+                  Atualização Ao Vivo
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="py-3 px-4">Cliente / Empresa</th>
+                      <th className="py-3 px-4">Canal</th>
+                      <th className="py-3 px-4">Setor / Meta SLA</th>
+                      <th className="py-3 px-4">Tempo de Espera</th>
+                      <th className="py-3 px-4 w-48">Consumo SLA</th>
+                      <th className="py-3 px-4 text-right">Ação Imediata</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {scopedConversations
+                      .slice()
+                      .sort((a, b) => b.slaProgress - a.slaProgress)
+                      .map((conv) => {
+                        let barColor = 'bg-emerald-500';
+                        if (conv.slaProgress >= 100) barColor = 'bg-red-600';
+                        else if (conv.slaProgress >= 70) barColor = 'bg-amber-500';
+
+                        return (
+                          <tr key={conv.id} className="hover:bg-slate-50/80 transition">
+                            <td className="py-3.5 px-4">
+                              <div className="font-bold text-[#0A192F]">{conv.clientName}</div>
+                              <div className="text-[11px] text-slate-500">{conv.company}</div>
+                            </td>
+                            <td className="py-3.5 px-4">{renderChannelBadge(conv.channel)}</td>
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${conv.sector.color}`}
+                              >
+                                {conv.sector.shortName}
+                              </span>
+                              <div className="text-[11px] text-slate-500 mt-1">
+                                Meta: <strong>{conv.sector.slaMinutes} min</strong>
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {conv.firstResponseDone ? (
+                                <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                                  <CheckCircle2 className="w-3.5 h-3.5" /> 1º Contato Realizado
+                                </span>
+                              ) : (
+                                <span
+                                  className={`font-mono font-bold px-2 py-1 rounded ${
+                                    conv.isOverdue
+                                      ? 'bg-red-100 text-red-700'
+                                      : 'bg-amber-100 text-amber-900'
+                                  }`}
+                                >
+                                  {formatDuration(conv.elapsedSeconds)}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {conv.firstResponseDone ? (
+                                <span className="text-[11px] text-slate-400">Concluído</span>
+                              ) : (
+                                <div className="space-y-1">
+                                  <div className="flex justify-between text-[10px] font-bold">
+                                    <span>{conv.slaProgress}%</span>
+                                    <span>{conv.isOverdue ? 'Excedido' : 'No prazo'}</span>
+                                  </div>
+                                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div
+                                      className={`h-full transition-all duration-500 ${barColor}`}
+                                      style={{ width: `${conv.slaProgress}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-right">
+                              <button
+                                onClick={() => handleRespondNowFromSla(conv.id)}
+                                className="px-3.5 py-2 rounded-lg bg-[#0A192F] hover:bg-[#0F2342] text-[#D4AF37] font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                              >
+                                <span>Responder Agora</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================
+            MÓDULO 4: AGENDA & COMPROMISSOS
+           ======================================================================== */}
+        {activeTab === 'agenda' && (
+          <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto w-full">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div>
+                <h2 className="text-base font-bold text-[#0A192F]">
+                  Agenda Executiva de Diagnósticos & Retornos
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Todos os compromissos permanecem vinculados ao histórico da Central Omnichannel.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <select
+                  value={agendaFilterSector}
+                  onChange={(e) => setAgendaFilterSector(e.target.value)}
+                  className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50"
+                >
+                  <option value="all">Todos os Setores</option>
+                  {sectors.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.shortName}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={agendaFilterStatus}
+                  onChange={(e) => setAgendaFilterStatus(e.target.value)}
+                  className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50"
+                >
+                  <option value="all">Todos os Status</option>
+                  <option value="Confirmada">Confirmada</option>
+                  <option value="Pendente">Pendente</option>
+                  <option value="Concluída">Concluída</option>
+                </select>
+                <button
+                  onClick={() => openNewAppointmentModal()}
+                  className="px-4 py-2 rounded-lg bg-[#0A192F] hover:bg-[#0F2342] text-[#D4AF37] text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Novo Compromisso</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Cards de Compromissos */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {appointments
+                .filter((apt) => {
+                  if (sectorScope === 'my' && apt.sectorId !== currentUser.sectorId) return false;
+                  if (agendaFilterSector !== 'all' && apt.sectorId !== agendaFilterSector)
+                    return false;
+                  if (agendaFilterStatus !== 'all' && apt.status !== agendaFilterStatus)
+                    return false;
+                  return true;
+                })
+                .map((apt) => {
+                  const sectorObj = sectors.find((s) => s.id === apt.sectorId);
+                  const memberObj = TEAM_MEMBERS.find((m) => m.id === apt.assigneeId);
+
+                  return (
+                    <div
+                      key={apt.id}
+                      className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-[#D4AF37] transition flex flex-col justify-between gap-4"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0A192F] text-[#D4AF37]">
+                            {apt.date.split('-').reverse().join('/')} • {apt.time} ({apt.shift})
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                              apt.status === 'Confirmada'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : apt.status === 'Concluída'
+                                ? 'bg-slate-200 text-slate-700'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {apt.status}
+                          </span>
+                        </div>
+
+                        <h3 className="text-sm font-bold text-[#0A192F]">{apt.title}</h3>
+                        <p className="text-xs font-semibold text-slate-700 mt-0.5">
+                          {apt.company} — <span className="font-normal">{apt.clientName}</span>
+                        </p>
+
+                        <div className="mt-3 space-y-1 text-xs text-slate-600">
+                          <div className="flex items-center gap-1.5">
+                            <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+                            <span>
+                              Tipo: <strong>{apt.type}</strong> • Setor:{' '}
+                              <strong>{sectorObj?.shortName}</strong>
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Consultor Responsável: {memberObj?.name}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{apt.location}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <select
+                          value={apt.status}
+                          onChange={(e) => {
+                            const nextStatus = e.target.value;
+                            setAppointments((prev) =>
+                              prev.map((item) =>
+                                item.id === apt.id ? { ...item, status: nextStatus } : item
+                              )
+                            );
+                            showToast(`Status alterado para ${nextStatus}`);
+                          }}
+                          className="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700 bg-slate-50"
+                        >
+                          <option value="Confirmada">Confirmada</option>
+                          <option value="Pendente">Pendente</option>
+                          <option value="Concluída">Concluída</option>
+                        </select>
+
+                        <button
+                          onClick={() => handleRespondNowFromSla(apt.conversationId)}
+                          className="px-3 py-1.5 rounded-lg bg-[#0A192F] text-[#D4AF37] hover:bg-[#0F2342] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>Abrir Chat Vinculado</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================
+            MÓDULO 5: CONFIGURAÇÕES, SETORES & SIMULADOR DE ROTEAMENTO AO VIVO
+           ======================================================================== */}
+        {activeTab === 'settings' && (
+          <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Coluna Esquerda: Setor Padrão por Canal + Limites de SLA */}
+              <div className="lg:col-span-6 space-y-6">
+                {/* Setor Padrão por Canal */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <Sliders className="w-4 h-4 text-[#C5A028]" />
+                    <h2 className="text-sm font-bold text-[#0A192F]">
+                      Setor Padrão de Entrada por Canal
+                    </h2>
+                  </div>
+
+                  <div className="space-y-3">
+                    {[
+                      { key: 'whatsapp', label: 'WhatsApp Business Corporativo' },
+                      { key: 'instagram', label: 'Instagram Direct (@zerboneassociados)' },
+                      { key: 'website', label: 'Formulário & Chat Site Institucional' }
+                    ].map((item) => (
+                      <div
+                        key={item.key}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"
+                      >
+                        <span className="text-xs font-bold text-slate-800">{item.label}</span>
+                        <select
+                          value={channelDefaults[item.key]}
+                          onChange={(e) => {
+                            setChannelDefaults((prev) => ({
+                              ...prev,
+                              [item.key]: e.target.value
+                            }));
+                            showToast('Roteamento padrão atualizado!');
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#0A192F]"
+                        >
+                          {sectors.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Limites de SLA por Departamento */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <Clock className="w-4 h-4 text-[#C5A028]" />
+                    <h2 className="text-sm font-bold text-[#0A192F]">
+                      Limites de SLA de 1ª Resposta por Departamento
+                    </h2>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Altere o tempo máximo (em minutos) para refletir imediatamente nos alertas e barras de progresso do CRM.
+                  </p>
+
+                  <div className="space-y-2.5">
+                    {sectors.map((sec) => (
+                      <div
+                        key={sec.id}
+                        className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80"
+                      >
+                        <div>
+                          <div className="text-xs font-bold text-[#0A192F]">{sec.name}</div>
+                          <div className="text-[11px] text-slate-500">
+                            Líder:{' '}
+                            {TEAM_MEMBERS.find((m) => m.id === sec.leadId)?.name}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            min={1}
+                            max={120}
+                            value={sec.slaMinutes}
+                            onChange={(e) => {
+                              const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                              setSectors((prev) =>
+                                prev.map((s) => (s.id === sec.id ? { ...s, slaMinutes: val } : s))
+                              );
+                            }}
+                            className="w-16 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-center text-[#0A192F] bg-white"
+                          />
+                          <span className="text-xs font-semibold text-slate-500">min</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Coluna Direita: Regras por Palavra-Chave + Simulador ao Vivo */}
+              <div className="lg:col-span-6 space-y-6">
+                {/* Regras de Triagem Automática */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <Zap className="w-4 h-4 text-[#C5A028]" />
+                    <h2 className="text-sm font-bold text-[#0A192F]">
+                      Regras de Triagem Automática por Palavra-Chave
+                    </h2>
+                  </div>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!newRuleKeyword.trim()) return;
+                      setRoutingRules((prev) => [
+                        ...prev,
+                        {
+                          id: `rule-${Date.now()}`,
+                          keyword: newRuleKeyword.trim().toLowerCase(),
+                          sectorId: newRuleSector,
+                          active: true
+                        }
+                      ]);
+                      setNewRuleKeyword('');
+                      showToast('Regra de palavra-chave adicionada!');
+                    }}
+                    className="flex flex-wrap gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={newRuleKeyword}
+                      onChange={(e) => setNewRuleKeyword(e.target.value)}
+                      placeholder="Ex: iso 14001, 5s, kaizen..."
+                      className="flex-1 min-w-[140px] px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                    />
+                    <select
+                      value={newRuleSector}
+                      onChange={(e) => setNewRuleSector(e.target.value)}
+                      className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"
+                    >
+                      {sectors.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.shortName}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="submit"
+                      className="px-3.5 py-2 rounded-lg bg-[#0A192F] text-[#D4AF37] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Adicionar
+                    </button>
+                  </form>
+
+                  <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto pt-1">
+                    {routingRules.map((rule) => {
+                      const sec = sectors.find((s) => s.id === rule.sectorId);
+                      return (
+                        <div
+                          key={rule.id}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                        >
+                          <span className="font-bold text-[#0A192F]">"{rule.keyword}"</span>
+                          <ArrowRight className="w-3 h-3 text-slate-400" />
+                          <span className="font-semibold text-slate-700">{sec?.shortName}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRoutingRules((prev) => prev.filter((r) => r.id !== rule.id))
+                            }
+                            className="text-slate-400 hover:text-red-600 ml-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Simulador de Roteamento ao Vivo */}
+                <div className="bg-gradient-to-br from-[#0A192F] to-[#0F2342] text-white p-5 rounded-2xl border border-[#D4AF37]/40 shadow-lg space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Play className="w-4 h-4 text-[#D4AF37]" />
+                      <h2 className="text-sm font-bold text-white">
+                        Simulador de Roteamento ao Vivo
+                      </h2>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#D4AF37] text-[#0A192F]">
+                      Sandbox Operacional
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-slate-300">
+                    Teste como uma mensagem de cliente será classificada pelas regras atuais e injete-a diretamente na fila da Central Omnichannel.
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        Canal de Origem
+                      </label>
+                      <select
+                        value={simChannel}
+                        onChange={(e) => setSimChannel(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-lg bg-white/10 border border-white/20 text-xs text-white"
+                      >
+                        <option value="whatsapp" className="text-slate-900">
+                          WhatsApp Business
+                        </option>
+                        <option value="instagram" className="text-slate-900">
+                          Instagram Direct
+                        </option>
+                        <option value="website" className="text-slate-900">
+                          Site Institucional
+                        </option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        Nome do Contato
+                      </label>
+                      <input
+                        type="text"
+                        value={simClientName}
+                        onChange={(e) => setSimClientName(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-lg bg-white/10 border border-white/20 text-xs text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        Empresa
+                      </label>
+                      <input
+                        type="text"
+                        value={simCompany}
+                        onChange={(e) => setSimCompany(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-lg bg-white/10 border border-white/20 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                      Mensagem Simulada do Cliente
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={simMessage}
+                      onChange={(e) => setSimMessage(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-xs text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleRunSimulation}
+                      className="px-4 py-2 rounded-lg bg-[#D4AF37] hover:bg-[#C5A028] text-[#0A192F] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Testar Regra de Roteamento</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleInjectSimulatedTicket}
+                      className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Send className="w-3.5 h-3.5 text-[#D4AF37]" />
+                      <span>Injetar na Fila Real</span>
+                    </button>
+                  </div>
+
+                  {simResult && (
+                    <div className="p-3.5 rounded-xl bg-white/10 border border-[#D4AF37]/50 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#D4AF37] font-bold">Resultado do Motor:</span>
+                        <span className="text-[11px] text-slate-300">{simResult.reason}</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 pt-1">
+                        <div>
+                          <span className="text-[10px] text-slate-400 block">Setor Destino</span>
+                          <strong className="text-white">{simResult.sector.shortName}</strong>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-400 block">Responsável</span>
+                          <strong className="text-white">{simResult.assignee.name}</strong>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-400 block">Meta SLA</span>
+                          <strong className="text-[#D4AF37]">{simResult.slaMinutes} minutos</strong>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ========================================================================
+          MODAL: TRANSFERÊNCIA DE SETOR COM AUDITORIA
+         ======================================================================== */}
+      {transferModalOpen && activeConversation && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-[#D4AF37] flex items-center justify-center">
+                  <ArrowLeftRight className="w-4 h-4" />
+                </div>
+                <h3 className="font-bold text-sm text-[#0A192F]">
+                  Transferir Atendimento de Setor
+                </h3>
+              </div>
+              <button
+                onClick={() => setTransferModalOpen(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600">
+              Cliente: <strong>{activeConversation.clientName}</strong> ({activeConversation.company}). A transferência será registrada na linha do tempo do atendimento.
+            </p>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Departamento de Destino
+                </label>
+                <select
+                  value={transferTargetSector}
+                  onChange={(e) => {
+                    const nextSec = e.target.value;
+                    setTransferTargetSector(nextSec);
+                    const lead = TEAM_MEMBERS.find((m) => m.sectorId === nextSec);
+                    if (lead) setTransferTargetUser(lead.id);
+                  }}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold"
+                >
+                  {sectors.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} (SLA: {s.slaMinutes} min)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Consultor / Responsável Destino
+                </label>
+                <select
+                  value={transferTargetUser}
+                  onChange={(e) => setTransferTargetUser(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold"
+                >
+                  {TEAM_MEMBERS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} — {m.sectorLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setTransferModalOpen(false)}
+                className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmTransfer}
+                className="px-4 py-2 rounded-lg text-xs font-bold bg-[#0A192F] text-[#D4AF37] hover:bg-[#0F2342] cursor-pointer"
+              >
+                Confirmar Transferência
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================
+          MODAL: NOVO COMPROMISSO NA AGENDA VINCULADO AO ATENDIMENTO
+         ======================================================================== */}
+      {newAptModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-[#0A192F] text-[#D4AF37] flex items-center justify-center">
+                  <Calendar className="w-4 h-4" />
+                </div>
+                <h3 className="font-bold text-sm text-[#0A192F]">
+                  Agendar Reunião / Retorno Vinculado
+                </h3>
+              </div>
+              <button
+                onClick={() => setNewAptModalOpen(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateAppointment} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Atendimento / Empresa Vinculada
+                </label>
+                <select
+                  value={newAptForm.conversationId}
+                  onChange={(e) =>
+                    setNewAptForm((prev) => ({ ...prev, conversationId: e.target.value }))
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold"
+                >
+                  {conversations.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.company} — {c.clientName} ({c.channel.toUpperCase()})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Título do Compromisso
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newAptForm.title}
+                  onChange={(e) => setNewAptForm((prev) => ({ ...prev, title: e.target.value }))}
+                  placeholder="Ex: Reunião de Diagnóstico ISO 9001"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Tipo</label>
+                  <select
+                    value={newAptForm.type}
+                    onChange={(e) => setNewAptForm((prev) => ({ ...prev, type: e.target.value }))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs"
+                  >
+                    <option value="Auditoria / Diagnóstico">Auditoria / Diagnóstico</option>
+                    <option value="Retorno Comercial">Retorno Comercial</option>
+                    <option value="Reunião de Alinhamento">Reunião de Alinhamento</option>
+                    <option value="Consultoria Estratégica">Consultoria Estratégica</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Data</label>
+                  <input
+                    type="date"
+                    required
+                    value={newAptForm.date}
+                    onChange={(e) => setNewAptForm((prev) => ({ ...prev, date: e.target.value }))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Horário</label>
+                  <input
+                    type="time"
+                    required
+                    value={newAptForm.time}
+                    onChange={(e) => setNewAptForm((prev) => ({ ...prev, time: e.target.value }))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Local / Link da Reunião
+                </label>
+                <input
+                  type="text"
+                  value={newAptForm.location}
+                  onChange={(e) =>
+                    setNewAptForm((prev) => ({ ...prev, location: e.target.value }))
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setNewAptModalOpen(false)}
+                  className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg text-xs font-bold bg-[#0A192F] text-[#D4AF37] hover:bg-[#0F2342] cursor-pointer"
+                >
+                  Salvar Compromisso
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
